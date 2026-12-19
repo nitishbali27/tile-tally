@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en-AU">
+<!--
+MIT License
+
+Copyright (c) 2026 Tile Tally contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123e39">
+<title>Tile Tally · Bathroom tile estimator</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.45 system-ui,sans-serif;color:#163f39;background:#f6f5ef;--line:#dedfd6;--muted:#536862;--dark:#123e39}
+body{margin:0}
+main,header{width:min(1060px,93%);margin:auto}
+header,.row,.brand,.actions,summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid #d2d7cd}
+.brand{font-size:23px;font-weight:790;letter-spacing:-1px;gap:10px}
+.mark{display:grid;grid-template-columns:repeat(2,14px);gap:3px;transform:rotate(-7deg)}
+.mark i{background:var(--dark);aspect-ratio:1;border-radius:3px}
+.mark i:nth-child(2){background:#dc7b4f;transform:translate(2px,-2px)}
+button,input{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{background:transparent;border:1px solid #b8c8bf;padding:10px 15px;border-radius:10px;font-size:14px;font-weight:650}
+button:hover{background:#e6eee6}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e69756;outline-offset:2px}
+h1{font:normal clamp(32px,4.7vw,54px)/1.1 Georgia,serif;letter-spacing:-1.6px;margin:28px 0 7px}
+p{margin:0;color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:24px 0;align-items:start}
+.card{border-radius:20px;background:white;border:1px solid var(--line);overflow:hidden}
+section,article{padding:22px 24px}
+section+section{border-top:1px solid var(--line)}
+h2{font-size:18px;letter-spacing:-.5px;margin:0}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+label{display:block;font-size:13px;font-weight:590}
+label span{position:relative;display:block;margin-top:6px}
+em{position:absolute;top:50%;transform:translateY(-50%);right:12px;color:var(--muted);font:normal 14px system-ui;pointer-events:none}
+input[type=number]{display:block;width:100%;border:1px solid #cbd5cc;border-radius:10px;background:#fdfdfb;height:46px;padding:0 37px 0 12px;font-size:17px;font-weight:540;appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+section p{margin-top:10px;font-size:13px}
+input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:#12665b}
+.toggle{display:flex;align-items:center;gap:10px;font-size:17px;cursor:pointer;min-height:28px}
+.swatch{width:15px;height:15px;display:inline-block;background:#d78559;border-radius:4px;vertical-align:-2px;margin-right:8px}
+.wall{background:#6cafa0}
+[hidden]{display:none!important}
+.hero{background:var(--dark);color:#fff;position:relative;overflow:hidden;padding:24px;min-height:186px;display:flex;flex-direction:column;justify-content:center}
+.kicker{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:660}
+.hero strong{font:normal clamp(36px,4vw,47px)/1.35 Georgia,serif;letter-spacing:-1px;margin:3px 0;overflow-wrap:anywhere;max-width:58%;z-index:1}
+.hero p{color:#c5e8dc;max-width:55%;font-size:14px}
+#drawing{position:absolute;right:2%;width:43%;top:50%;transform:translateY(-50%)}
+aside{position:sticky;top:12px}
+article h2{margin-bottom:16px}
+.line{border-top:1px solid var(--line);padding:16px 0}
+.line b{font-size:16px}
+.line p{margin-top:4px;font-size:13px;font-variant-numeric:tabular-nums}
+.num{text-align:right;flex-shrink:0}
+.actions{margin:8px 0 15px;gap:9px}
+.actions button{flex:1;padding:13px 5px}
+.primary{background:#155a50;color:white;border-color:#155a50}
+.primary:hover{background:#103c37}
+details{border-top:1px solid var(--line);padding-top:14px}
+summary{font-size:14px;font-weight:620}
+summary:after{content:'+';font-size:18px}
+details[open] summary:after{content:'−'}
+details p{margin:8px 0}
+#err{color:#942d0a;margin-bottom:14px}
+textarea{width:100%;height:160px;font:14px/1.4 system-ui}
+footer{font-size:13px;color:var(--muted);text-align:center;padding:0 0 20px}
+@media(max-width:810px){
+.layout{grid-template-columns:1fr;gap:14px;margin:18px 0}
+main,header{width:min(94%,540px)}
+header{padding:15px 0}
+aside{display:contents}
+.hero{order:-1;min-height:148px;padding:19px;border-radius:17px}
+article{background:white;border:1px solid var(--line);border-radius:17px}
+section,article{padding:18px}
+.fields{gap:12px}
+h1{margin-top:20px}
+#drawing{max-height:140px}
+.hero strong{font-size:32px}
+}
+@media(max-width:390px){label{font-size:12px}.hero p{font-size:12px}.actions button{font-size:13px}section,article{padding:15px}.hero strong{font-size:28px}}
+@media print{
+body,:root{background:white;color:black}
+header{padding:6px 0}.layout{display:block;margin:10px auto}aside{display:block;position:static}
+header button,.actions,footer,summary,textarea,#drawing{display:none}
+h1{font-size:27px;margin:8px 0}
+section,article,.hero{padding:8px 14px;break-inside:avoid}
+.fields{margin-top:4px;gap:5px;grid-template-columns:repeat(4,1fr)}
+input[type=number]{height:28px;font-size:14px;padding:0 6px}
+.hero{color:black;background:white;min-height:0}
+.hero strong{font-size:25px}.hero p{color:black;max-width:none}
+.line{padding:7px 0}details p{display:block;font-size:12px}
+}
+</style>
+<header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Tile Tally</div><button id="reset">Reset example</button></header>
+<main>
+<h1>Bathroom tile estimator</h1>
+<p>Enter your room measurements and the details on each tile box. Prices in AUD.</p>
+<div class="layout">
+<form class="card" id="inputs" onsubmit="return false">
+<section>
+<h2>Room measurements</h2>
+<div class="fields">
+<label>Length<span><input type="number" id="length" value="3" step="any" inputmode="decimal"><em>m</em></span></label>
+<label>Width<span><input type="number" id="width" value="2" step="any" inputmode="decimal"><em>m</em></span></label>
+<label class="walls">Tiled wall height<span><input type="number" id="height" value="2.4" step="any" inputmode="decimal"><em>m</em></span></label>
+<label class="walls">Wall area to deduct<span><input type="number" id="openings" value="1.8" step="any" inputmode="decimal"><em>m²</em></span></label>
+</div>
+<p class="walls">Deduct doors, windows and untiled wall areas. A 0.9 × 2 m door takes up 1.8 m².</p>
+</section>
+<section>
+<div class="row"><label class="toggle"><input id="floor" type="checkbox" checked>Floor tiles</label><b id="floorQty"></b></div>
+<div class="fields" id="floorFields">
+<label>Coverage per box<span><input type="number" id="floorCover" value="1.44" step="any" inputmode="decimal"><em>m²</em></span></label>
+<label>Price per box<span><input type="number" id="floorCost" value="48" step="any" inputmode="decimal"><em>$</em></span></label>
+</div>
+</section>
+<section>
+<div class="row"><label class="toggle"><input id="wall" type="checkbox" checked>Wall tiles</label><b id="wallQty"></b></div>
+<div class="fields" id="wallFields">
+<label>Coverage per box<span><input type="number" id="wallCover" value="1.2" step="any" inputmode="decimal"><em>m²</em></span></label>
+<label>Price per box<span><input type="number" id="wallCost" value="35" step="any" inputmode="decimal"><em>$</em></span></label>
+</div>
+</section>
+<section>
+<div class="row"><h2>Waste allowance</h2><label style="width:112px"><span><input aria-label="Waste percentage" type="number" id="waste" value="10" step="any" inputmode="decimal"><em>%</em></span></label></div>
+<p>Extra tiles for cuts and breakages. Check the allowance with your tiler.</p>
+</section>
+</form>
+<aside class="card">
+<div class="hero">
+<div class="kicker">Estimated tile cost</div>
+<strong id="total" aria-live="polite"></strong>
+<p id="overview"></p>
+<svg id="drawing" viewBox="0 0 240 190" aria-hidden="true"></svg>
+</div>
+<article>
+<h2>Shopping list</h2>
+<p role="alert" id="err"></p>
+<div id="list"></div>
+<div class="actions"><button class="primary" id="copy">Copy list</button><button id="print">Print / PDF</button></div>
+<textarea hidden readonly aria-label="Shopping list" id="plain"></textarea>
+<details><summary>How the estimate works</summary>
+<p>Floor area is length × width. Walls use the full perimeter × tiled height, less deductions. The drawing shows two walls for clarity.</p>
+<p>Each surface gets the same waste percentage. Divide that area by box coverage and round up separately for each product. Areas shown are rounded for display only.</p>
+<p>Tile costs only. Excludes labour, delivery, adhesive and grout. Check measurements, pack sizes and prices before ordering.</p>
+</details>
+</article>
+</aside>
+</div>
+<footer>Example measurements and prices are editable. Your entries stay on this device.</footer>
+</main>
+<script>
+/* calculator */
+const byId = id => document.getElementById(id);
+const num = id => byId(id).valueAsNumber;
+const price = cents => (cents/100).toLocaleString('en-AU',{style:'currency',currency:'AUD'});
+const area = n => n>0 && n<0.01 ? '<0.01 m²' : n.toFixed(2)+' m²';
+const count = n => n+' '+(n===1?'box':'boxes');
+function draw(room) {
+  // Axonometric sketch. Grid spacing is decorative.
+  const l=room.length,w=room.width,h=room.wall?room.height:0;
+  const scale=Math.min(211/(l+w),161/(h+0.47*(l+w)));
+  const pt=(x,y,z)=>[120+scale*(x-y-(l-w)/2),14+scale*(h-z+0.47*(x+y))];
+  const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  let svg='';
+  function face(a,b,c,d,fill,n,m){
+    svg+='<polygon points="'+[a,b,c,d].join(' ')+'" fill="'+fill+'" stroke="#f9f7e8" stroke-width="1.8"/>';
+    function grid(p,q,r,s,steps) {
+      for(let i=1;i<steps;i++)
+        svg+='<path d="M'+blend(p,q,i/steps)+' L'+blend(r,s,i/steps)+'" stroke="#fff" opacity=".67" stroke-width=".8"/>';
+    }
+    grid(a,b,d,c,n);
+    grid(a,d,b,c,m);
+  }
+  const nx=Math.max(1,Math.min(14,Math.round(l*2)));
+  const ny=Math.max(1,Math.min(14,Math.round(w*2)));
+  const nz=Math.max(1,Math.min(10,Math.round(h*2)));
+  if(room.wall){
+    face(pt(0,0,0),pt(l,0,0),pt(l,0,h),pt(0,0,h),'#69a99d',nx,nz);
+    face(pt(0,0,0),pt(0,w,0),pt(0,w,h),pt(0,0,h),'#b5dacf',ny,nz);
+  }
+  if(room.floor) face(pt(0,0,0),pt(l,0,0),pt(l,w,0),pt(0,w,0),'#e3986b',nx,ny);
+  byId('drawing').innerHTML=svg;
+}
+let timer;
+function refresh(){
+  const product = id => byId(id).checked ?
+    {coverage:num(id+'Cover'), price:num(id+'Cost')} : null;
+  const room = {length:num('length'),width:num('width'),height:num('height'),
+    openings:num('openings'),waste:num('waste'),floor:product('floor'),wall:product('wall')};
+  for(const id of ['floor','wall']){
+    byId(id+'Fields').hidden=!room[id];
+    byId(id+'Qty').textContent='';
+  }
+  document.querySelectorAll('.walls').forEach(node=>node.hidden=!room.wall);
+  clearTimeout(timer);
+  byId('copy').textContent='Copy list';
+  byId('plain').hidden=true;
+  byId('plain').value='';
+  byId('list').replaceChildren();
+  let result;
+  try { result = estimate(room); }
+  catch(e) {
+    byId('err').textContent=byId('overview').textContent=e.message;
+    byId('total').textContent='—';
+    byId('drawing').replaceChildren();
+    byId('copy').disabled=byId('print').disabled=true;
+    return;
+  }
+  byId('err').textContent='';
+  byId('copy').disabled=byId('print').disabled=false;
+  byId('total').textContent=price(result.cents);
+  byId('total').style.fontSize=result.cents>9999999?'22px':'';
+  byId('overview').textContent=count(result.boxes)+' · '+area(result.area)+' net';
+  draw(room);
+  const lines = ['Bathroom tiles • AUD',room.length+' × '+room.width+' m'+
+    (room.wall?', wall height '+room.height+' m, less '+room.openings+' m²':''),
+    'Waste allowance '+room.waste+'%'];
+  for(const r of result.rows){
+    const key=r.name==='Floor'?'floor':'wall';
+    const product=room[key];
+    byId(key+'Qty').textContent=count(r.boxes);
+    const detail=area(r.area)+' net → '+area(r.required)+' with waste';
+    const pack=count(r.boxes)+' × '+product.coverage+' m² = '+area(r.purchased);
+    const amount=count(r.boxes)+' at '+price(Math.round(product.price*100))+' each';
+    const line=document.createElement('div');
+    line.className='line';
+    line.innerHTML='<div class="row"><b><i class="swatch '+key+'"></i>'+r.name+
+      '</b><b class="num">'+price(r.cents)+'</b></div><p>'+detail+'</p><p>'+pack+'</p><p>'+amount+'</p>';
+    byId('list').append(line);
+    lines.push('',r.name+' • '+price(r.cents),detail,pack,amount);
+  }
+  lines.push('','Total • '+count(result.boxes)+' • '+price(result.cents),'Tiles only. Confirm pack sizes and prices before ordering.');
+  byId('plain').value=lines.join('\n');
+}
+byId('inputs').addEventListener('input',refresh);
+byId('reset').onclick=()=>{byId('inputs').reset();refresh()};
+byId('print').onclick=()=>window.print();
+byId('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(byId('plain').value);
+    byId('copy').textContent='Copied ✓';
+    timer=setTimeout(()=>byId('copy').textContent='Copy list',2000);
+  } catch{
+    byId('plain').hidden=false;
+    byId('plain').focus();
+    byId('plain').select();
+    byId('copy').textContent='Select list';
+  }
+};
+refresh();
+</script>
+</html>
